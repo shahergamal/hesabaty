@@ -17,5 +17,6 @@ RUN chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
 FROM busybox:stable
 COPY --from=build /src/app/build/outputs/apk/debug/app-debug.apk /www/hesabaty.apk
 COPY download.html /www/index.html
+COPY httpd.conf /etc/httpd.conf
 EXPOSE 8080
-CMD ["sh", "-c", "httpd -f -v -p ${PORT:-8080} -h /www"]
+CMD ["sh", "-c", "httpd -f -v -c /etc/httpd.conf -p ${PORT:-8080} -h /www"]
