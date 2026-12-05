@@ -72,9 +72,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: SecurityException) {
                 -1
+            } catch (e: Exception) {
+                java.io.File(ctx.filesDir, com.hesabaty.app.HesabatyApp.CRASH_FILE)
+                    .writeText(android.util.Log.getStackTraceString(e).take(6000))
+                -2
             }
             importing = false
-            importProgress = if (n >= 0) "اتسجلت $n حركة جديدة" else "محتاجين إذن قراءة الرسائل"
+            importProgress = when {
+                n >= 0 -> "اتسجلت $n حركة جديدة"
+                n == -1 -> "محتاجين إذن قراءة الرسائل"
+                else -> "حصلت مشكلة وإحنا بنقرا الرسائل، اقفل التطبيق وافتحه تاني"
+            }
             onDone(n)
         }
     }

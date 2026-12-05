@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -54,12 +56,39 @@ class MainActivity : ComponentActivity() {
         setContent {
             HesabatyTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Root()
+                    val crashFile = java.io.File(filesDir, com.hesabaty.app.HesabatyApp.CRASH_FILE)
+                    var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
+                    val c = crash
+                    if (c != null) CrashScreen(c) { crashFile.delete(); crash = null } else Root()
                 }
             }
         }
     }
 }
+
+@Composable
+private fun CrashScreen(text: String, onContinue: () -> Unit) {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    androidx.compose.foundation.layout.Column(
+        Modifier.padding(20.dp).androidx_verticalScroll(),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+    ) {
+        Text("التطبيق قفل المرة اللي فاتت", fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text("اضغط «نسخ الخطأ» وابعته لـ Claude عشان يصلّحه.", fontSize = 14.sp, color = C.Muted)
+        androidx.compose.material3.Button(
+            onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)) },
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.Green)
+        ) { Text("نسخ الخطأ") }
+        androidx.compose.material3.OutlinedButton(onClick = onContinue) { Text("كمّل وافتح التطبيق") }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(text, fontSize = 11.sp, color = C.Ink)
+        }
+    }
+}
+
+@Composable
+private fun Modifier.androidx_verticalScroll(): Modifier =
+    this.then(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()))
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
