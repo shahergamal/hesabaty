@@ -51,15 +51,50 @@ import com.hesabaty.app.ui.screens.SetupScreen
 import com.hesabaty.app.ui.screens.TransactionsScreen
 
 class MainActivity : ComponentActivity() {
+    /** صفحة بسيطة من غير Compose بتعرض سبب آخر قفلة */
+    private fun showCrash(file: java.io.File) {
+        val text = file.readText()
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val layout = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad * 2, pad, pad)
+        }
+        layout.addView(android.widget.TextView(this).apply {
+            this.text = "التطبيق قفل المرة اللي فاتت. اضغط «نسخ الخطأ» وابعته لـ Claude."
+            textSize = 18f
+        })
+        layout.addView(android.widget.Button(this).apply {
+            this.text = "نسخ الخطأ"
+            setOnClickListener {
+                val cm = getSystemService(android.content.ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+                android.widget.Toast.makeText(this@MainActivity, "اتنسخ", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
+        layout.addView(android.widget.Button(this).apply {
+            this.text = "امسح الخطأ وافتح التطبيق"
+            setOnClickListener { file.delete(); recreate() }
+        })
+        layout.addView(android.widget.TextView(this).apply {
+            this.text = text
+            textSize = 11f
+            setTextIsSelectable(true)
+            textDirection = android.view.View.TEXT_DIRECTION_LTR
+        })
+        setContentView(android.widget.ScrollView(this).apply { addView(layout) })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val crashFile = java.io.File(filesDir, com.hesabaty.app.HesabatyApp.CRASH_FILE)
+        if (crashFile.exists()) {
+            showCrash(crashFile)
+            return
+        }
         setContent {
             HesabatyTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    val crashFile = java.io.File(filesDir, com.hesabaty.app.HesabatyApp.CRASH_FILE)
-                    var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
-                    val c = crash
-                    if (c != null) CrashScreen(c) { crashFile.delete(); crash = null } else Root()
+                    Root()
                 }
             }
         }
