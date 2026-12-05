@@ -56,10 +56,10 @@ object SmsParser {
 
     private val otpRe = Regex("(رمز|كود|OTP|One[- ]?Time|verification|التحقق|كلمة المرور|password|passcode|لا تشارك)", I)
     private val balanceRe = Regex(
-        "(?:الرصيد|رصيد|Balance|Bal\\.?|Avl)\\s*(?:المتاح|المتوفر|الحالي|المتبقي|available)?\\s*[:：]?\\s*(?:$CUR)?\\s*$NUM\\s*(?:$CUR)?", I
+        "(?:الرصيد|رصيد|Balance|Bal\\.?|Avl)\\s*(?:المتاح|المتوفر|الحالي|المتبقي|available)?\\s*[\\:：]?\\s*(?:$CUR)?\\s*$NUM\\s*(?:$CUR)?", I
     )
     private val amountRes = listOf(
-        Regex("(?:مبلغ|المبلغ|بمبلغ|بقيمة|قيمة|بـ|Amount|Amt)[ \\t]*[:：]?[ \\t]*(?:$CUR)?[ \\t]*$NUM", I),
+        Regex("(?:مبلغ|المبلغ|بمبلغ|بقيمة|قيمة|بـ|Amount|Amt)[ \\t]*[\\:：]?[ \\t]*(?:$CUR)?[ \\t]*$NUM", I),
         Regex("$NUM[ \\t]*$CUR", I),
         Regex("$CUR[ \\t]*$NUM", I)
     )
@@ -67,9 +67,9 @@ object SmsParser {
     private val expenseRe = Regex("(شراء|مشتريات|خصم|سحب|صادرة|صادر|دفع|سداد|مدفوعات|تحويل|حوالة|Purchase|Debit|Debited|Withdraw|POS|Payment|Paid|Outgoing|Transfer|Spent)", I)
     private val outRe = Regex("(صادرة|صادر|Outgoing|Debited|خصم)", I)
     private val merchantRe = Regex(
-        "(?:لدى|عند|من|إلى|الى|للمستفيد|المستفيد|التاجر|at|from|to|Merchant|Beneficiary)\\s*[:：]\\s*([^\\n\\r;]{2,40})|(?:لدى|عند|\\bat)\\s+([^\\n\\r;]{2,40})", I
+        "(?:لدى|عند|من|إلى|الى|للمستفيد|المستفيد|التاجر|at|from|to|Merchant|Beneficiary)\\s*[\\:：]\\s*([^\\n\\r;]{2,40})|(?:لدى|عند|\\bat)\\s+([^\\n\\r;]{2,40})", I
     )
-    private val merchantCutRe = Regex("(بمبلغ|مبلغ|بقيمة|بتاريخ|في\\s*[:：]|\\son\\s|\\d{1,4}[/\\-:]\\d{1,2}|SAR|ر\\.س)", I)
+    private val merchantCutRe = Regex("(بمبلغ|مبلغ|بقيمة|بتاريخ|في\\s*[\\:：]|\\son\\s|\\d{1,4}[/\\-:]\\d{1,2}|SAR|ر\\.س)", I)
     private val internalRe = Regex("(بين حساباتك|حساباتك الخاصة|own account|between your accounts)", I)
     private val cardRe = Regex("(?:بطاقة|البطاقة|card|مدى|ائتمانية)[^0-9\\n]{0,12}([0-9]{4})", I)
 
