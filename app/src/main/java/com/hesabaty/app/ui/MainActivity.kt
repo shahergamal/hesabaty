@@ -40,6 +40,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hesabaty.app.logic.Prefs
+import com.hesabaty.app.ui.screens.AccountsScreen
 import com.hesabaty.app.ui.screens.AlertsScreen
 import com.hesabaty.app.ui.screens.AnalysisScreen
 import com.hesabaty.app.ui.screens.HomeScreen
@@ -188,7 +189,8 @@ private fun Root() {
                 ObligationEditScreen(vm, entry.arguments?.getLong("id") ?: 0L, onBack = { nav.popBackStack() })
             }
             composable("alerts") { AlertsScreen(vm, onBack = { nav.popBackStack() }) }
-            composable("settings") { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
+            composable("settings") { SettingsScreen(vm, onBack = { nav.popBackStack() }, onAccounts = { nav.navigate("accounts") }) }
+            composable("accounts") { AccountsScreen(vm, onBack = { nav.popBackStack() }) }
         }
     }
 }

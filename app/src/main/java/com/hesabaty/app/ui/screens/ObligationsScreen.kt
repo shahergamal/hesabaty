@@ -72,7 +72,7 @@ import java.time.ZoneOffset
 fun ObligationsScreen(vm: AppViewModel, onEdit: (Long) -> Unit) {
     val obligations by vm.obligations.collectAsState()
     val payments by vm.payments.collectAsState()
-    val balances by vm.balances.collectAsState()
+    val balances by vm.accountBalances.collectAsState()
     var confirmPay by remember { mutableStateOf<Obligation?>(null) }
 
     val range = vm.cycleRange()

@@ -25,7 +25,9 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val hour = LocalTime.now().hour
         if (hour < 8 || hour >= 23) return Result.success() // ما نزعجكش بالليل
         val dao = AppDb.get(ctx).dao()
-        val balances = dao.balancesNow().associate { it.bank to it.balance }
+        val balances = com.hesabaty.app.logic.Balances
+            .compute(dao.accountsNow(), dao.allTxns(), dao.balancesNow())
+            .associate { it.name to it.balance }
         val today = LocalDate.now()
 
         for (o in dao.activeObligations()) {

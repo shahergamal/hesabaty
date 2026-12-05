@@ -100,7 +100,7 @@ fun AlertsScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onAccounts: () -> Unit) {
     val ctx = LocalContext.current
     var day by remember { mutableStateOf(vm.cycleDay.toFloat()) }
     var senders by remember { mutableStateOf(vm.customSendersText()) }
@@ -114,6 +114,11 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopRow("الإعدادات", onBack)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+
+            Button(
+                onClick = onAccounts, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = C.Green)
+            ) { Text("الحسابات والخزن والأرصدة الافتتاحية") }
 
             Panel {
                 Text("يوم بداية الدورة (يوم نزول الراتب)", fontWeight = FontWeight.Bold, fontSize = 15.sp)

@@ -49,7 +49,7 @@ import java.time.LocalTime
 @Composable
 fun HomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
     val txns by vm.txns.collectAsState()
-    val balances by vm.balances.collectAsState()
+    val balances by vm.accountBalances.collectAsState()
     val obligations by vm.obligations.collectAsState()
     val budgets by vm.budgets.collectAsState()
     val alerts by vm.alerts.collectAsState()
@@ -86,11 +86,17 @@ fun HomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
         }
 
         // كارت الرصيد
-        Surface(shape = RoundedCornerShape(20.dp), color = C.Dark, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = RoundedCornerShape(20.dp), color = C.Dark,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { onNavigate("accounts") }
+        ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("إجمالي الرصيد في كل البنوك", color = C.Mint, fontSize = 13.sp)
+                Row {
+                    Text("إجمالي الرصيد في البنوك والخزن", color = C.Mint, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text("تعديل الأرصدة ›", color = Color.White, fontSize = 12.sp)
+                }
                 if (balances.isEmpty()) {
-                    Text("هيظهر أول ما توصل رسالة بنك فيها الرصيد", color = Color.White, fontSize = 15.sp)
+                    Text("اضغط هنا وحط الرصيد الافتتاحي لكل بنك أو خزنة", color = Color.White, fontSize = 15.sp)
                 } else {
                     Text(
                         "${money(balances.sumOf { it.balance })} ر.س",
@@ -104,7 +110,7 @@ fun HomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                                        Text(b.bank, color = C.Mint, fontSize = 11.sp, maxLines = 1)
+                                        Text(b.name, color = C.Mint, fontSize = 11.sp, maxLines = 1)
                                         Text(moneyShort(b.balance), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
                                 }
@@ -112,8 +118,8 @@ fun HomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
                             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
-                    val latest = balances.maxOf { it.time }
-                    Text("آخر تحديث من رسالة البنك · ${dayLabel(latest)} ${timeLabel(latest)}", color = C.Mint, fontSize = 11.sp)
+                    val latest = balances.maxOf { it.updatedAt }
+                    Text("آخر تحديث · ${dayLabel(latest)} ${timeLabel(latest)}", color = C.Mint, fontSize = 11.sp)
                 }
             }
         }

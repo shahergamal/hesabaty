@@ -11,6 +11,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -39,6 +41,22 @@ interface AppDao {
 
     @Query("SELECT bank, balance, MAX(time) AS time FROM txns WHERE balance IS NOT NULL GROUP BY bank")
     suspend fun balancesNow(): List<BankBalance>
+
+    @Query("SELECT * FROM txns")
+    suspend fun allTxns(): List<Txn>
+
+    // الحسابات والخزن
+    @Query("SELECT * FROM accounts ORDER BY type, name")
+    fun accounts(): Flow<List<Account>>
+
+    @Query("SELECT * FROM accounts")
+    suspend fun accountsNow(): List<Account>
+
+    @Upsert
+    suspend fun upsertAccount(a: Account)
+
+    @Delete
+    suspend fun deleteAccount(a: Account)
 
     // الالتزامات
     @Query("SELECT * FROM obligations WHERE active = 1 ORDER BY nextDue")
@@ -101,19 +119,30 @@ interface AppDao {
 
 @Database(
     entities = [Txn::class, Obligation::class, ObligationPayment::class, Budget::class,
-        Goal::class, MerchantRule::class, AlertItem::class],
-    version = 1,
+        Goal::class, MerchantRule::class, AlertItem::class, Account::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): AppDao
 
     companion object {
+        /** إضافة جدول الحسابات من غير ما نمسح الحركات المسجلة */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `accounts` (`name` TEXT NOT NULL, `type` TEXT NOT NULL, " +
+                        "`opening` REAL NOT NULL, `openingDate` INTEGER NOT NULL, `useSms` INTEGER NOT NULL, PRIMARY KEY(`name`))"
+                )
+            }
+        }
+
         @Volatile
         private var inst: AppDb? = null
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "hesabaty.db")
+                .addMigrations(MIGRATION_1_2)
                 .build().also { inst = it }
         }
     }

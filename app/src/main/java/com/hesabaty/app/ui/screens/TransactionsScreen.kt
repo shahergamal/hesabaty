@@ -125,7 +125,8 @@ fun TransactionsScreen(vm: AppViewModel) {
     }
 
     selected?.let { t -> TxnDialog(vm, t) { selected = null } }
-    if (adding) ManualTxnDialog(vm, txns.map { it.bank }.distinct()) { adding = false }
+    val accs by vm.accounts.collectAsState()
+    if (adding) ManualTxnDialog(vm, (accs.sortedBy { it.type != "cash" }.map { it.name } + txns.map { it.bank }).distinct()) { adding = false }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -190,7 +191,7 @@ private fun ManualTxnDialog(vm: AppViewModel, banks: List<String>, onClose: () -
     var amount by remember { mutableStateOf("") }
     var merchant by remember { mutableStateOf("") }
     var isIncome by remember { mutableStateOf(false) }
-    val bankOptions = (banks + "كاش").distinct()
+    val bankOptions = if (banks.isEmpty()) listOf("كاش") else banks
     var bank by remember { mutableStateOf(bankOptions.first()) }
     var cat by remember { mutableStateOf<String?>(null) }
     val value = amount.replace(",", "").toDoubleOrNull()

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.hesabaty.app.data.Account
 import com.hesabaty.app.data.AlertItem
 import com.hesabaty.app.data.AppDb
 import com.hesabaty.app.data.BankBalance
@@ -17,6 +18,8 @@ import com.hesabaty.app.data.MerchantRule
 import com.hesabaty.app.data.Obligation
 import com.hesabaty.app.data.ObligationPayment
 import com.hesabaty.app.data.Txn
+import com.hesabaty.app.logic.AccountBalance
+import com.hesabaty.app.logic.Balances
 import com.hesabaty.app.logic.Categorizer
 import com.hesabaty.app.logic.Cycle
 import com.hesabaty.app.logic.Engine
@@ -26,6 +29,7 @@ import com.hesabaty.app.sms.SmsImporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,6 +48,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val goals: StateFlow<List<Goal>> = dao.goals().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val alerts: StateFlow<List<AlertItem>> = dao.alerts().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val balances: StateFlow<List<BankBalance>> = dao.balances().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val accounts: StateFlow<List<Account>> = dao.accounts().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val accountBalances: StateFlow<List<AccountBalance>> =
+        combine(accounts, txns, balances) { a, t, b -> Balances.compute(a, t, b) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     var cycleDay by mutableIntStateOf(Prefs.cycleDay(app))
         private set
@@ -113,6 +122,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val id = dao.insertTxn(t)
             if (id > 0) Engine.afterNewTxn(ctx, t.copy(id = id))
         }
+
+    // ===== الحسابات والخزن
+    fun saveAccount(a: Account, oldName: String?) = viewModelScope.launch {
+        if (oldName != null && oldName != a.name) {
+            accounts.value.firstOrNull { it.name == oldName }?.let { dao.deleteAccount(it) }
+        }
+        dao.upsertAccount(a)
+    }
+
+    fun deleteAccount(a: Account) = viewModelScope.launch { dao.deleteAccount(a) }
+
+    /** تحويل بين حساباتك (مثلًا سحب من البنك للخزنة) */
+    fun addTransfer(from: String, to: String, amount: Double, note: String) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        val label = note.ifBlank { "تحويل" }
+        dao.insertTxn(Txn(bank = from, amount = amount, isIncome = false, merchant = "$label إلى $to", category = TRANSFER, time = now, internal = true, manual = true))
+        dao.insertTxn(Txn(bank = to, amount = amount, isIncome = true, merchant = "$label من $from", category = TRANSFER, time = now, internal = true, manual = true))
+    }
 
     // ===== الالتزامات
     fun saveObligation(o: Obligation) = viewModelScope.launch { dao.upsertObligation(o) }

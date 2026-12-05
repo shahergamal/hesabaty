@@ -82,6 +82,16 @@ data class AlertItem(
     val kind: String
 )
 
+/** حساب بنكي أو خزنة كاش برصيد افتتاحي */
+@Entity(tableName = "accounts")
+data class Account(
+    @PrimaryKey val name: String,
+    val type: String, // "bank" أو "cash"
+    val opening: Double,
+    val openingDate: Long,
+    val useSms: Boolean = true
+)
+
 data class BankBalance(
     val bank: String,
     val balance: Double,
