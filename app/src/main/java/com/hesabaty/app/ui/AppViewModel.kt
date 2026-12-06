@@ -75,7 +75,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val n = try {
                 withContext(Dispatchers.IO) {
-                    SmsImporter.importRecent(ctx) { i, total ->
+                    SmsImporter.importRecent(ctx, days = 90, live = false) { i, total ->
                         viewModelScope.launch(Dispatchers.Main) { importProgress = "قرينا $i من $total رسالة" }
                     }
                 }

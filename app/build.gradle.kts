@@ -13,8 +13,9 @@ android {
         applicationId = "com.hesabaty.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // رقم النسخة بيزيد لوحده مع كل بناء عشان التحديث يتثبت فوق القديم
+        versionCode = (System.currentTimeMillis() / 60000L).toInt()
+        versionName = java.text.SimpleDateFormat("yyyy.MM.dd-HHmm").format(java.util.Date())
     }
 
     buildTypes {

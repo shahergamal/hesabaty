@@ -182,6 +182,21 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onAccounts: () -> Unit)
                 ) { Text("أذونات التطبيق") }
             }
 
+            Panel {
+                Text("تحديث التطبيق", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                val version = try {
+                    ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+                } catch (e: Exception) { "" }
+                Text("النسخة الحالية: $version", fontSize = 12.sp, color = C.Muted)
+                Text("التحديث بيتثبت فوق النسخة الحالية، وبياناتك مش بتتمسح.", fontSize = 12.sp, color = C.Muted)
+                Button(
+                    onClick = {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://hesabaty-production.up.railway.app/hesabaty.apk")))
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = C.Green), modifier = Modifier.fillMaxWidth()
+                ) { Text("نزّل آخر نسخة") }
+            }
+
             Text(
                 "كل بياناتك محفوظة على موبايلك بس. التطبيق مالوش اتصال بالإنترنت أصلًا.",
                 fontSize = 12.sp, color = C.Muted

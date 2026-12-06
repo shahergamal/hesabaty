@@ -207,8 +207,16 @@ private fun AccountDialog(vm: AppViewModel, target: EditTarget, detectedBanks: L
         },
         confirmButton = {
             TextButton(enabled = name.isNotBlank() && value != null, onClick = {
+                // لو اختار النهارده (أو بعده): الرصيد ده من اللحظة دي، وأي حركة بعد كده بتتحسب
+                // لو اختار يوم فات: الرصيد ده في آخر اليوم ده
+                val today = startOfDay(LocalDate.now())
+                val effective = when {
+                    a != null && date == a.openingDate -> date
+                    date >= today -> System.currentTimeMillis()
+                    else -> startOfDay(toDate(date).plusDays(1)) - 1
+                }
                 vm.saveAccount(
-                    Account(name = name.trim(), type = type, opening = value ?: 0.0, openingDate = date, useSms = useSms),
+                    Account(name = name.trim(), type = type, opening = value ?: 0.0, openingDate = effective, useSms = useSms),
                     oldName = a?.name
                 )
                 onClose()

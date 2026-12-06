@@ -34,7 +34,7 @@ class SmsReceiver : BroadcastReceiver() {
 
 object SmsImporter {
     /** بيقرأ رسائل البنوك القديمة من الموبايل (افتراضيًا آخر 90 يوم) */
-    suspend fun importRecent(ctx: Context, days: Int = 90, onProgress: (Int, Int) -> Unit = { _, _ -> }): Int {
+    suspend fun importRecent(ctx: Context, days: Int = 90, live: Boolean = false, onProgress: (Int, Int) -> Unit = { _, _ -> }): Int {
         val since = System.currentTimeMillis() - days * 24L * 3600_000L
         val cursor = ctx.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
@@ -54,7 +54,7 @@ object SmsImporter {
                 val sender = c.getString(ai) ?: ""
                 val body = c.getString(bi) ?: ""
                 val date = c.getLong(di)
-                if (Engine.ingestSms(ctx, sender, body, date, live = false)) added++
+                if (Engine.ingestSms(ctx, sender, body, date, live = live)) added++
                 i++
                 if (i % 20 == 0) onProgress(i, total)
             }

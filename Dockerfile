@@ -10,6 +10,9 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools && cd /tmp \
  && rm tools.zip
 RUN yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null \
  && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+# مفتاح توقيع ثابت عشان كل نسخة جديدة تتثبت فوق القديمة من غير ما البيانات تضيع
+ARG DEBUG_KEYSTORE_B64
+RUN mkdir -p /root/.android && if [ -n "$DEBUG_KEYSTORE_B64" ]; then echo "$DEBUG_KEYSTORE_B64" | base64 -d > /root/.android/debug.keystore; fi
 WORKDIR /src
 COPY . .
 RUN chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace

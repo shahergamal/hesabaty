@@ -1,6 +1,8 @@
 package com.hesabaty.app.ui
 
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
@@ -52,6 +54,22 @@ import com.hesabaty.app.ui.screens.SetupScreen
 import com.hesabaty.app.ui.screens.TransactionsScreen
 
 class MainActivity : ComponentActivity() {
+    /** كل ما التطبيق يتفتح بيراجع رسائل آخر 3 أيام، عشان لو أي رسالة فاتت تتسجل والرصيد يتحدث */
+    override fun onResume() {
+        super.onResume()
+        val ok = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_SMS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!ok || !Prefs.setupDone(this)) return
+        val app = applicationContext
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                com.hesabaty.app.sms.SmsImporter.importRecent(app, days = 3, live = true)
+            } catch (e: Exception) {
+                com.hesabaty.app.HesabatyApp.saveCrash(app, e)
+            }
+        }
+    }
+
     /** صفحة بسيطة من غير Compose بتعرض سبب آخر قفلة */
     private fun showCrash(file: java.io.File) {
         val text = file.readText()
