@@ -1,3 +1,6 @@
+import java.text.SimpleDateFormat
+import java.util.Date
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,7 +18,7 @@ android {
         targetSdk = 35
         // رقم النسخة بيزيد لوحده مع كل بناء عشان التحديث يتثبت فوق القديم
         versionCode = (System.currentTimeMillis() / 60000L).toInt()
-        versionName = java.text.SimpleDateFormat("yyyy.MM.dd-HHmm").format(java.util.Date())
+        versionName = SimpleDateFormat("yyyy.MM.dd-HHmm").format(Date())
     }
 
     buildTypes {
